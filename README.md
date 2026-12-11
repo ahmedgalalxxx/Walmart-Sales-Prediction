@@ -92,18 +92,52 @@ Evaluated using R², MAE, RMSE, and MAPE.
 
 ## 📈 Results
 
-**Best model: Random Forest Regressor**
+Results below are taken from the project report (*Walmart Satış Tahmini – Makine Öğrenmesi Projesi*, Ahmed Algebaly – 2022123159, Buse Özyurt – 2023123379).
 
-| Metric | Value |
-|---|---:|
-| R² Score | 0.9620 (96.2% of variance explained) |
-| MAE | $55,415.24 |
-| RMSE | $110,584.13 |
-| MAPE | 5.05% |
+**Best model: Gradient Boosting Regressor**
 
-The Random Forest model explains over 96% of the variance in weekly sales, with a mean absolute percentage error of ~5%, meaning predictions are typically within 5% of actual weekly sales figures.
+### Setup
+- 6,435 weekly records, 45 stores, Feb 2010 – Oct 2012, no missing values
+- 17 features: date features (Year, Month, Week, Day, DayOfWeek, Quarter, Month_Sin/Cos), `Sales_Lag_1`, `Sales_Lag_2`, `Sales_Rolling_Mean_4`, plus the original variables
+- 80/20 split (5,148 train / 1,287 test), `random_state=42`, `StandardScaler` on numeric features
 
-Full EDA charts (correlation heatmaps, holiday impact, seasonal trends, store-level breakdowns) are available in `notebooks/01_EDA.ipynb`, and the full model comparison is in `model_comparison_results.csv`.
+### Model comparison (test set)
+
+| Model | Train R² | Test R² | MAE ($) | RMSE ($) | MAPE (%) |
+|---|---:|---:|---:|---:|---:|
+| Linear Regression | 0.9691 | 0.9711 | 59,066 | 96,569 | 5.88 |
+| Decision Tree | 0.9862 | 0.9747 | 55,247 | 90,240 | 5.28 |
+| Random Forest | 0.9927 | 0.9810 | 44,367 | 78,241 | 4.20 |
+| **Gradient Boosting** | 0.9967 | **0.9915** | **33,124** | **52,259** | **3.34** |
+| XGBoost | 0.9957 | 0.9905 | 35,365 | 55,310 | 3.70 |
+
+Gradient Boosting explains 99.15% of the variance in weekly sales with a 3.34% mean absolute percentage error (~$33,000 MAE on an average of ~$1.05M weekly sales).
+
+### Key findings
+- **Holiday effect:** average holiday-week sales ($1,122,888) are clearly higher than normal weeks ($1,041,256).
+- **Seasonality:** sales peak in November–December; month/week features capture it.
+- **Weak external drivers:** Temperature, Fuel_Price, CPI and Unemployment have low linear correlation with sales (|r| < 0.11); Store has the strongest correlation (-0.33).
+- **Feature engineering:** lag and rolling-mean features significantly improve performance.
+- **Overfitting:** the Train–Test R² gap is below 2% for all models.
+
+### Basic statistics
+
+| Variable | Mean | Std | Min | Max |
+|---|---:|---:|---:|---:|
+| Weekly_Sales | $1,046,965 | $564,367 | $209,986 | $3,818,686 |
+| Temperature | 60.7°F | 18.4 | -2.1 | 100.1 |
+| Fuel_Price | $3.36 | 0.46 | 2.47 | 4.47 |
+| CPI | 171.58 | 39.36 | 126.06 | 227.23 |
+| Unemployment | 8.00% | 1.88 | 3.88 | 14.31 |
+
+### Future work
+- Deep learning models (LSTM, GRU)
+- External factors (competition, promotions)
+- Real-time forecasting system
+- Store-specific models
+- Further ensemble methods
+
+Charts are in `results/` (e.g. `viz_01_sales_distribution.png`, `viz_02_time_series.png`, `viz_03_correlations.png`, `viz_06_model_comparison.png`, `overfitting_analysis.png`).
 
 ## Technologies Used
 - **Python 3.8+**
